@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>متابعة الشهادات الصحية - بشير شراح 2026م</title>
+<style>
+:root{--g:#1b8a4b;--o:#f08c00;--r:#d6291f;--p:#0f5132}
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f3f5f4;color:#222}
+header{background:var(--p);color:#fff;display:flex;align-items:center;gap:12px;padding:8px 16px;flex-wrap:wrap}
+header img{height:44px;background:#fff;border-radius:6px;padding:2px}
+nav{display:flex;gap:6px;flex:1;flex-wrap:wrap}nav button{background:#ffffff22;color:#fff;border:0;padding:8px 14px;border-radius:6px;cursor:pointer}
+nav button.on{background:#fff;color:var(--p)}
+main{padding:16px;max-width:1200px;margin:auto}.card{background:#fff;border-radius:10px;padding:16px;box-shadow:0 1px 4px #0002;margin-bottom:14px}
+input,select,button.b{padding:8px;border:1px solid #bbb;border-radius:6px;font:inherit}button.b{background:var(--p);color:#fff;cursor:pointer;border:0}
+button.b.red{background:var(--r)}button.b.gray{background:#666}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px;border-bottom:1px solid #eee;text-align:right}th{background:#e9f2ed}
+.tag{padding:3px 10px;border-radius:12px;color:#fff;font-size:12px;white-space:nowrap}
+.ok{background:var(--g)}.warn{background:var(--o)}.exp{background:var(--r)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+#login{max-width:380px;margin:60px auto;text-align:center}#login input{width:100%;margin:5px 0}
+.grid{display:grid;gap:10px}.grid.v{grid-template-columns:repeat(4,1fr)}.grid.h{grid-template-columns:repeat(2,1fr)}
+.cert{border:1px solid #ccc;border-radius:6px;padding:4px;text-align:center;font-size:11px;break-inside:avoid}.cert img{width:100%;display:block}
+.hide{display:none}.note{font-size:12px;color:#666}
+@media print{header,.noprint{display:none!important}body{background:#fff}.card{box-shadow:none}main{max-width:none;padding:0}
+@page{size:A4}body.a3 @page{size:A3}}
+.copy{text-align:center;font-size:12px;color:#555;padding:14px 8px}.copy.in{margin-top:10px}[dir=ltr] th,[dir=ltr] td{text-align:left}header{padding:16px 28px;min-height:88px;gap:18px;box-shadow:0 3px 10px #0004}header img{height:62px}#orgH{font-size:26px;font-weight:bold}nav button{font-size:16px;padding:12px 22px}header .b{font-size:15px;padding:10px 16px}#who{font-size:15px}</style></head><body>
+<div id="login" class="card">
+ <img id="logoL" class="hide" style="height:70px;margin-bottom:8px"><h2>متابعة الشهادات الصحية</h2>
+ <button class="b gray" style="float:left" id="langL" onclick="toggleLang()">English</button><div id="lf"><input id="lu" placeholder="اسم المستخدم أو البريد"><input id="lp" type="password" placeholder="كلمة المرور">
+ <button class="b" style="width:100%" onclick="login()">تسجيل الدخول</button>
+ <p><a href="#" onclick="show('lr')">إنشاء مستخدم جديد</a> | <a href="#" onclick="show('lx')">نسيت اسم المستخدم/كلمة المرور</a></p></div>
+ <div id="lr" class="hide"><input id="ru" placeholder="اسم المستخدم"><input id="re" placeholder="البريد الإلكتروني"><input id="rw" placeholder="رقم الواتساب 9665xxxxxxxx"><input id="rp" type="password" placeholder="كلمة المرور">
+ <button class="b" style="width:100%" onclick="reg()">إنشاء</button><p><a href="#" onclick="show('lf')">رجوع</a></p></div>
+ <div id="lx" class="hide"><input id="fx" placeholder="البريد أو رقم الواتساب المسجل">
+ <button class="b" style="width:100%" onclick="recover('mail')">استرداد عبر البريد</button><br><br>
+ <button class="b gray" style="width:100%" onclick="recover('wa')">رمز عبر الواتساب</button><p><a href="#" onclick="show('lf')">رجوع</a></p></div>
+ <div class="copy">جميع الحقوق محفوظة © بشير شراح 2026م<br>بدعم من Perplexity</div><div class="note">نموذج أولي: المستخدمون الجدد بصلاحية عرض. admin / admin جاهز للتجربة.</div>
+</div>
+
+<div id="app" class="hide">
+<header><img id="logoH" class="hide"><b id="orgH">متابعة الشهادات الصحية</b>
+<nav><button data-p="p1" class="on">سجلات الموظفين</button><button data-p="p2">رفع شهادة</button><button data-p="p3">أرشيف الشهادات</button><button data-p="p4">الإعدادات</button></nav>
+<button class="b gray" id="langH" onclick="toggleLang()">English</button><span id="who"></span><button class="b gray" onclick="logout()">خروج</button></header>
+<main>
+<section id="p1"><div class="card">
+ <div class="row noprint"><input id="q" placeholder="بحث بالاسم/الهوية/الرقم الوظيفي" oninput="render()">
+ <select id="fd" onchange="render()"></select>
+ <select id="fs" onchange="render()"><option value="">كل الحالات</option><option value="ok">سارية</option><option value="warn">تنتهي خلال 30 يوماً</option><option value="exp">منتهية</option></select>
+
+ <button class="b edit" onclick="addRec()">+ موظف</button>
+ <button class="b gray" onclick="exportJ()">تصدير JSON</button>
+ <label class="b gray" style="padding:8px;border-radius:6px;cursor:pointer;color:#fff;background:#666">استيراد JSON<input type="file" accept=".json" class="hide" onchange="importJ(this)"></label>
+ <button class="b" onclick="notifyAll()">تنبيه المنتهية/القريبة</button></div>
+ <div id="cnt" class="note"></div>
+ <div style="overflow:auto"><table><thead><tr><th>الرقم الوظيفي</th><th>الاسم</th><th>الهوية</th><th>القسم</th><th>الانتهاء هجري</th><th>الانتهاء ميلادي</th><th>المتبقي</th><th>الحالة</th><th class="noprint">إجراء</th></tr></thead><tbody id="tb"></tbody></table></div>
+</div></section>
+
+<section id="p2" class="hide"><div class="card">
+ <h3>رفع صورة الشهادة الصحية</h3>
+ <input type="file" id="fi" accept="image/*" onchange="onFile(this)">
+ <button class="b" onclick="runOCR()">استخراج البيانات (OCR)</button> <span id="ocrst" class="note"></span>
+ <div class="row" style="margin-top:12px"><img id="prev" style="max-width:320px;border:1px solid #ccc;border-radius:6px" class="hide"></div>
+ <div class="row"><label>نوع الشهادة <select id="ctype"><option value="1">1 - مستوصف السليم (عمودي) سنة-شهر-يوم</option><option value="2">2 - أمانة الرياض بطاقة (عمودي) يوم/شهر/سنة</option><option value="3">3 - الشهادة الموحدة بلدي (أفقي) سنة/شهر/يوم</option></select></label></div>
+ <div class="row"><input id="xn" placeholder="الاسم"><input id="xi" placeholder="رقم الهوية"><input id="xh" placeholder="الانتهاء هجري مثال 25/07/1448" oninput="xg.value=h2gs(xh.value)"><input id="xg" placeholder="ميلادي" readonly>
+ <input id="xe" placeholder="الرقم الوظيفي (لاحقاً)"><select id="xd"></select></div>
+ <button class="b edit" onclick="saveCert()">حفظ في السجلات + نقل للأرشيف</button>
+ <div class="note">الاستخراج يعمل عبر Tesseract.js (يتطلب إنترنت)، والنتيجة قابلة للتعديل قبل الحفظ.</div>
+</div></section>
+
+<section id="p3" class="hide"><div class="card">
+ <div class="row noprint"><select id="pz" onchange="document.body.classList.toggle('a3',pz.value=='A3')"><option>A4</option><option>A3</option></select>
+ <select id="ad" onchange="renderArc()"></select>
+ <button class="b" onclick="window.print()">طباعة</button><button class="b gray" onclick="shareArc('mail')">إرسال بالبريد</button><button class="b gray" onclick="shareArc('wa')">إرسال واتساب</button></div>
+ <div id="arc"></div>
+</div></section>
+
+<section id="p4" class="hide">
+ <div class="card"><h3>شعار المنشأة</h3><div class="row"><input id="orgn" placeholder="اسم المنشأة"><input type="file" id="lg" accept="image/*,.pdf"><button class="b" onclick="saveLogo()">حفظ واعتماد</button></div>
+ <div class="note">PDF: تُحوَّل الصفحة الأولى إلى صورة (يتطلب إنترنت).</div></div>
+ <div class="card"><h3>حسابي</h3><div class="row"><input id="nu" placeholder="اسم مستخدم جديد"><input id="np" type="password" placeholder="كلمة مرور جديدة"><button class="b" onclick="chgMe()">تغيير</button></div></div>
+ <div class="card"><h3>المستخدمون والصلاحيات</h3>
+  <div class="row"><input id="au" placeholder="اسم المستخدم"><input id="ap" placeholder="كلمة المرور"><input id="ae" placeholder="البريد"><input id="aw" placeholder="واتساب">
+  <select id="ar"><option value="admin">مدير (تعديل وإضافة وحذف)</option><option value="editor">محرر (تعديل وإضافة)</option><option value="viewer">عرض فقط</option></select><button class="b" onclick="addUser()">إضافة</button></div>
+  <table><thead><tr><th>المستخدم</th><th>البريد</th><th>الصلاحية</th><th></th></tr></thead><tbody id="ut"></tbody></table></div>
+ <div class="card"><h3>التنبيهات</h3><div class="row"><label>تنبيه قبل (يوم) <input id="days" type="number" value="30" style="width:80px"></label>
+ <input id="adm_e" placeholder="بريد المسؤول"><input id="adm_w" placeholder="واتساب المسؤول 9665xxxxxxxx"><button class="b" onclick="saveSet()">حفظ</button></div>
+ <div class="note">في النسخة الكاملة يُرسل الواتساب تلقائياً عبر WhatsApp Cloud API بقوالب معتمدة وموافقة المستلم، والبريد عبر SMTP، بمهمة مجدولة يومياً. هنا تُفتح الرسائل جاهزة للإرسال.</div></div>
+</section>
+</main><div class="copy">جميع الحقوق محفوظة © بشير شراح 2026م<br>بدعم من Perplexity</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+const DEPTS=["الأغذية والمشروبات","المطبخ","نظافة المطبخ","المغسلة","النادي الصحي","المستودع"];
+const $=id=>document.getElementById(id);
+const LS=(k,d)=>JSON.parse(localStorage.getItem(k)||JSON.stringify(d));const SV=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+let users=LS('users',[{u:'admin',p:'admin',e:'',w:'',r:'admin'}]),recs=LS('recs',[]),set=LS('set',{org:'',logo:'',days:30,e:'',w:''}),me=null,img='';
+const fmtH=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric'});
+function g2h(d){const p=fmtH.formatToParts(d).reduce((a,x)=>(a[x.type]=x.value,a),{});return[+p.year,+p.month,+p.day]}
+function h2g(y,m,d){const est=new Date(Date.UTC(622,6,16)+((y-1)*354.367+(m-1)*29.53+d-1)*864e5);
+ for(let i=-40;i<=40;i++){const t=new Date(est.getTime()+i*864e5);const h=g2h(t);if(h[0]==y&&h[1]==m&&h[2]==d)return new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate()))}return null}
+const AR='٠١٢٣٤٥٦٧٨٩';const norm=s=>(s||'').replace(/[٠-٩]/g,c=>AR.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c));
+function parseH(s){s=norm(s);const m=s.match(/(\d{1,4})\D(\d{1,2})\D(\d{1,4})/);if(!m)return null;let a=+m[1],b=+m[2],c=+m[3];return a>999?[a,b,c]:[c,b,a]}
+function h2gs(s){const h=parseH(s);if(!h)return'';const g=h2g(...h);return g?g.toISOString().slice(0,10):''}
+const pad=n=>String(n).padStart(2,'0');
+function fmtHs(h){return pad(h[2])+'/'+pad(h[1])+'/'+h[0]}
+function info(r){const g=r.g?new Date(r.g+'T00:00:00Z'):null;if(!g)return{d:null,s:'exp'};const t=new Date();const today=Date.UTC(t.getFullYear(),t.getMonth(),t.getDate());
+ const d=Math.round((g-today)/864e5);return{d,s:d<0?'exp':d<=set.days?'warn':'ok'}}
+const lab={ok:'سارية',warn:'تنتهي قريباً',exp:'منتهية'};
+const can=a=>me&&(me.r=='admin'||(me.r=='editor'&&a!='del')); 
+function show(id){['lf','lr','lx'].forEach(x=>$(x).classList.toggle('hide',x!=id))}
+function login(){const u=users.find(x=>(x.u==$('lu').value||x.e==$('lu').value)&&x.p==$('lp').value);if(!u)return alert('بيانات غير صحيحة');me=u;boot()}
+function reg(){if(!$('ru').value||!$('rp').value)return alert('أكمل البيانات');if(users.some(x=>x.u==$('ru').value))return alert('الاسم مستخدم');
+ users.push({u:$('ru').value,p:$('rp').value,e:$('re').value,w:$('rw').value,r:'viewer'});SV('users',users);alert('تم الإنشاء بصلاحية عرض، يرفعها المدير');show('lf')}
+function recover(t){const v=$('fx').value;const u=users.find(x=>x.e==v||x.w==v);if(!u)return alert('غير مسجل');const code=Math.floor(1e5+Math.random()*9e5);
+ alert('نموذج: رمز الاسترداد '+code+(t=='wa'?' سيُرسل للواتساب ':' سيُرسل للبريد ')+'. اسم المستخدم: '+u.u+'\nكلمة المرور المؤقتة: '+(u.p='tmp'+code));SV('users',users)}
+function logout(){location.reload()}
+function boot(){$('login').classList.add('hide');$('app').classList.remove('hide');$('who').textContent=me.u+' ('+me.r+')';
+ if(me.r=='viewer')document.querySelectorAll('.edit').forEach(e=>e.disabled=true);
+ const opts=DEPTS.map(d=>`<option>${d}</option>`).join('');$('xd').innerHTML=opts;$('fd').innerHTML='<option value="">كل الأقسام</option>'+opts;$('ad').innerHTML='<option value="">كل الأقسام</option>'+opts;
+ $('orgn').value=set.org;$('days').value=set.days;$('adm_e').value=set.e;$('adm_w').value=set.w;logoShow();render();renderArc();renderUsers()}
+function logoShow(){['logoL','logoH'].forEach(i=>{if(set.logo&&set.logo.startsWith('data:image')){$(i).src=set.logo;$(i).classList.remove('hide')}});if(set.org)$('orgH').textContent=set.org}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x==b));['p1','p2','p3','p4'].forEach(p=>$(p).classList.toggle('hide',p!=b.dataset.p));renderArc()});
+function render(){let list=recs.map((r,i)=>({...r,i,...info(r)}));const q=$('q').value.trim();
+ list=list.filter(r=>(!q||(r.n+r.id+r.e).includes(q))&&(!$('fd').value||r.dept==$('fd').value)&&(!$('fs').value||r.s==$('fs').value));
+ list.sort((a,b)=>(a.d??-1e9)-(b.d??-1e9));
+ $('cnt').textContent=`العدد ${list.length} | سارية ${list.filter(r=>r.s=='ok').length} | قريبة ${list.filter(r=>r.s=='warn').length} | منتهية ${list.filter(r=>r.s=='exp').length}`;
+ $('tb').innerHTML=list.map(r=>`<tr><td>${r.e||''}</td><td>${r.n}</td><td>${r.id}</td><td>${r.dept||''}</td><td>${r.h||''}</td><td>${r.g||''}</td><td>${r.d??''}</td><td><span class="tag ${r.s}">${lab[r.s]}</span></td>
+ <td class="noprint"><button class="b" ${me.r=='viewer'?'disabled':''} onclick="editRec(${r.i})">تعديل</button> <button class="b red" ${me.r!='admin'?'disabled':''} onclick="delRec(${r.i})">حذف</button> <button class="b gray" onclick="notifyOne(${r.i})">تنبيه</button></td></tr>`).join('')}
+function ask(r){const n=prompt('الاسم',r.n||'');if(n===null)return null;const id=prompt('رقم الهوية',r.id||'');const e=prompt('الرقم الوظيفي',r.e||'');
+ const d=prompt('القسم:\n'+DEPTS.join(' - '),r.dept||DEPTS[0]);const h=prompt('الانتهاء هجري (25/07/1448)',r.h||'');const p=parseH(h);const g=p?h2g(...p):null;
+ return{...r,n,id,e,dept:(DEPTS.find(x=>x==d||tr(x)==d)||d),h:p?fmtHs(p):h,g:g?g.toISOString().slice(0,10):''}}
+function addRec(){const r=ask({});if(r){recs.push(r);SV('recs',recs);render()}}
+function editRec(i){const r=ask(recs[i]);if(r){recs[i]=r;SV('recs',recs);render()}}
+function delRec(i){if(confirm('حذف؟')){recs.splice(i,1);SV('recs',recs);render()}}
+function exportJ(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(recs.map(({img,...r})=>r),null,2)],{type:'application/json'}));a.download='records.json';a.click()}
+function importJ(el){if(me.r=='viewer')return;const f=el.files[0];const rd=new FileReader();rd.onload=()=>{try{const a=JSON.parse(rd.result);if(!Array.isArray(a))throw 0;
+ a.forEach(r=>{if(!r.n||!r.id)return;const p=parseH(r.h||'');if(p){r.h=fmtHs(p);const g=h2g(...p);r.g=g?g.toISOString().slice(0,10):''}recs.push(r)});SV('recs',recs);render()}catch(e){alert('ملف غير صالح')}};rd.readAsText(f)}
+function msg(r){return`تنبيه: الشهادة الصحية للموظف ${r.n} (${r.id}) ${info(r).d<0?'منتهية':'تنتهي'} بتاريخ ${r.h} هـ الموافق ${r.g}. يرجى التجديد.`}
+function notifyOne(i){const r=recs[i];const w=prompt('واتساب أو بريد المستلم',set.w||set.e||'');if(!w)return;
+ if(w.includes('@'))open('mailto:'+w+'?subject='+encodeURIComponent('تنبيه شهادة صحية')+'&body='+encodeURIComponent(msg(r)));else open('https://wa.me/'+norm(w).replace(/\D/g,'')+'?text='+encodeURIComponent(msg(r)))}
+function notifyAll(){const l=recs.filter(r=>info(r).s!='ok');if(!l.length)return alert('لا توجد');const t='تقرير الشهادات المنتهية/القريبة:\n'+l.map(r=>`- ${r.n} | ${r.dept||''} | ${r.h} | ${lab[info(r).s]}`).join('\n');
+ const w=set.w||prompt('واتساب المسؤول');if(w)open('https://wa.me/'+norm(w).replace(/\D/g,'')+'?text='+encodeURIComponent(t));if(set.e)open('mailto:'+set.e+'?subject='+encodeURIComponent('تقرير الشهادات')+'&body='+encodeURIComponent(t))}
+function onFile(el){const f=el.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{img=rd.result;$('prev').src=img;$('prev').classList.remove('hide');$('ctype').value=img.length&&new Image().width>0?$('ctype').value:'1';
+ const im=new Image();im.onload=()=>{if(im.width>im.height)$('ctype').value='3'};im.src=img};rd.readAsDataURL(f)}
+function clearFields(){['xn','xi','xh','xg','xe'].forEach(i=>$(i).value='')}
+function clearForm(){clearFields();$('xd').selectedIndex=0;img='';$('fi').value='';$('prev').removeAttribute('src');$('prev').classList.add('hide');$('ocrst').textContent=''}
+async function runOCR(){if(!img)return alert('ارفع صورة');clearFields();if(!window.Tesseract)return alert('تعذر تحميل OCR، أدخل البيانات يدوياً');$('ocrst').textContent='جارٍ القراءة...';
+ try{const r=await Tesseract.recognize(img,'ara+eng');const t=norm(r.data.text);fill(t);$('ocrst').textContent='تم، راجع البيانات'}catch(e){$('ocrst').textContent='فشل OCR، أدخل يدوياً'}}
+function fill(t){const ty=$('ctype').value;const ids=t.match(/\b[12]\d{9}\b/g);if(ids)$('xi').value=ids[0];
+ const dates=[...t.matchAll(/(\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2})|(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4})/g)].map(m=>m[0]).filter(s=>{const p=parseH(s);return p&&p[0]>=1445&&p[0]<=1470});
+ let pick=null;const lines=t.split('\n');for(const l of lines){if(/(انتهاء الشهادة|نهاية الشهادة|نهاية الصلاحية|نهاية)/.test(l)&&!/البرنامج|التثقيف/.test(l)){const m=l.match(/\d{1,4}[\/\-]\d{1,2}[\/\-]\d{1,4}/);if(m){pick=m[0];break}}}
+ let p=pick?parseH(pick):null;if(!p){const ds=dates.map(parseH).sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]);p=ds.length>=3?ds[1]:ds[ds.length-1]}if(p){$('xh').value=fmtHs(p);$('xg').value=h2gs($('xh').value)}
+ const nl=lines.find(l=>/(الاسم|الإسم)/.test(l));if(nl)$('xn').value=nl.replace(/(الاسم|الإسم)\s*[:：]?/,'').trim()}
+function saveCert(){if(me.r=='viewer')return;if(!$('xn').value||!$('xi').value)return alert('الاسم والهوية مطلوبان');const p=parseH($('xh').value);const g=p?h2g(...p):null;
+ recs.push({n:$('xn').value,id:norm($('xi').value),e:$('xe').value,dept:$('xd').value,h:p?fmtHs(p):'',g:g?g.toISOString().slice(0,10):'',img,ctype:$('ctype').value});
+ try{SV('recs',recs)}catch(e){alert('مساحة التخزين ممتلئة في النموذج الأولي');recs.pop();return}render();renderArc();clearForm();alert('تم الحفظ ونقل الصورة للأرشيف')}
+function renderArc(){const dp=$('ad').value;let h='';DEPTS.filter(d=>!dp||d==dp).forEach(d=>{const l=recs.filter(r=>r.dept==d&&r.img);if(!l.length)return;
+ const v=l.filter(r=>r.ctype!='3'),hz=l.filter(r=>r.ctype=='3');
+ h+=`<h3>${d} (${l.length})</h3>`+(v?`<div class="grid v">${v.map(c).join('')}</div>`:'')+(hz.length?`<div class="grid h" style="margin-top:8px">${hz.map(c).join('')}</div>`:'')});
+ function c(r){return`<div class="cert"><img src="${r.img}"><div>${r.n} | ${r.h}</div></div>`}
+ $('arc').innerHTML=h||'<p class="note">لا توجد شهادات مؤرشفة</p>'}
+function shareArc(t){const l=recs.filter(r=>r.img&&(!$('ad').value||r.dept==$('ad').value));const s='أرشيف الشهادات: '+l.length+' شهادة. (النسخة الكاملة ترسل ملف PDF مرفقاً)';
+ t=='wa'?open('https://wa.me/?text='+encodeURIComponent(s)):open('mailto:?subject='+encodeURIComponent('أرشيف الشهادات')+'&body='+encodeURIComponent(s))}
+async function saveLogo(){set.org=$('orgn').value;const f=$('lg').files[0];
+ try{if(f)set.logo=await toLogo(f);SV('set',set);logoShow();alert('تم الحفظ والاعتماد')}catch(e){alert('تعذر حفظ الشعار، جرّب صورة أصغر')}}
+function loadPdfJs(){return new Promise((res,rej)=>{if(window.pdfjsLib)return res();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';res()};s.onerror=rej;document.head.appendChild(s)})}
+async function toLogo(f){let src;
+ if(f.type=='application/pdf'){await loadPdfJs();const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;const pg=await pdf.getPage(1);const vp=pg.getViewport({scale:2});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;src=c}
+ else src=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=URL.createObjectURL(f)});
+ const k=Math.min(1,500/Math.max(src.width,src.height));const c=document.createElement('canvas');c.width=Math.round(src.width*k);c.height=Math.round(src.height*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c.toDataURL('image/png')}
+function chgMe(){if($('nu').value)me.u=$('nu').value;if($('np').value)me.p=$('np').value;SV('users',users);alert('تم');$('who').textContent=me.u}
+function addUser(){if(me.r!='admin')return alert('للمدير فقط');users.push({u:$('au').value,p:$('ap').value,e:$('ae').value,w:$('aw').value,r:$('ar').value});SV('users',users);renderUsers()}
+function renderUsers(){$('ut').innerHTML=users.map((u,i)=>`<tr><td>${u.u}</td><td>${u.e||''}</td><td><select onchange="users[${i}].r=this.value;SV('users',users)" ${me.r!='admin'?'disabled':''}>${['admin','editor','viewer'].map(r=>`<option ${u.r==r?'selected':''}>${r}</option>`)}</select></td><td><button class="b red" ${me.r!='admin'?'disabled':''} onclick="users.splice(${i},1);SV('users',users);renderUsers()">حذف</button></td></tr>`).join('')}
+function saveSet(){set.days=+$('days').value||30;set.e=$('adm_e').value;set.w=$('adm_w').value;SV('set',set);render();alert('تم')}
+</script><script>logoShow();</script><script>
+const LANG=localStorage.getItem('lang')||'ar';const E={"من": "From", "إلى": "To", "الاسم": "Name", "الهوية": "ID", "القسم": "Department", "الحالة": "Status", "إجراء": "Actions", "المتبقي": "Days left", "تعديل": "Edit", "حذف": "Delete", "حذف؟": "Delete?", "تنبيه": "Notify", "تم": "Done", "حفظ": "Save", "إضافة": "Add", "المستخدم": "User", "الصلاحية": "Role", "البريد": "Email", "واتساب": "WhatsApp", "ميلادي": "Gregorian", "لا توجد": "None", "رقم الهوية": "ID number", "الرقم الوظيفي": "Employee No.", "تغيير": "Change", "إنشاء": "Create", "رجوع": "Back", "طباعة": "Print", "خروج": "Logout", "سارية": "Valid", "منتهية": "Expired"},P=Object.entries({"متابعة الشهادات الصحية - بشير شراح 2026م": "Health Certificate Tracker - Bashir Sharrah 2026", "متابعة الشهادات الصحية": "Health Certificate Tracker", "اسم المستخدم أو البريد": "Username or email", "كلمة المرور": "Password", "تسجيل الدخول": "Log in", "إنشاء مستخدم جديد": "Create new user", "نسيت اسم المستخدم/كلمة المرور": "Forgot username/password", "اسم المستخدم": "Username", "البريد الإلكتروني": "Email", "رقم الواتساب": "WhatsApp number", "البريد أو رقم الواتساب المسجل": "Registered email or WhatsApp number", "استرداد عبر البريد": "Recover via email", "رمز عبر الواتساب": "Code via WhatsApp", "نموذج أولي: المستخدمون الجدد بصلاحية عرض. admin / admin جاهز للتجربة.": "Prototype: new users get view-only access. admin / admin is ready for testing.", "سجلات الموظفين": "Employee Records", "رفع شهادة": "Upload Certificate", "أرشيف الشهادات: ": "Certificates archive: ", "أرشيف الشهادات": "Certificates Archive", "الإعدادات": "Settings", "بحث بالاسم/الهوية/الرقم الوظيفي": "Search by name/ID/employee no.", "كل الأقسام": "All departments", "كل الحالات": "All statuses", "تنتهي خلال 30 يوماً": "Expiring within 30 days", "+ موظف": "+ Employee", "تصدير JSON": "Export JSON", "استيراد JSON": "Import JSON", "تنبيه المنتهية/القريبة": "Notify expired/expiring", "العدد": "Total", "سارية": "Valid", "منتهية": "Expired", "قريبة": "Expiring", "تنتهي قريباً": "Expiring soon", "الرقم الوظيفي (لاحقاً)": "Employee no. (later)", "الرقم الوظيفي": "Employee No.", "الانتهاء هجري مثال 25/07/1448": "Hijri expiry e.g. 25/07/1448", "الانتهاء هجري (25/07/1448)": "Expiry date, Hijri (25/07/1448)", "الانتهاء هجري": "Expiry (Hijri)", "الانتهاء ميلادي": "Expiry (Gregorian)", "القسم:": "Department:", "الأغذية والمشروبات": "Food & Beverage", "نظافة المطبخ": "Kitchen Cleaning", "المطبخ": "Kitchen", "المغسلة": "Laundry", "النادي الصحي": "Health Club", "المستودع": "Warehouse", "رفع صورة الشهادة الصحية": "Upload health certificate image", "استخراج البيانات (OCR)": "Extract data (OCR)", "جارٍ القراءة...": "Reading...", "تم، راجع البيانات": "Done, please review the data", "فشل OCR، أدخل يدوياً": "OCR failed, enter manually", "نوع الشهادة": "Certificate type", "مستوصف السليم": "Al-Saleem Clinic", "(عمودي)": "(portrait)", "(أفقي)": "(landscape)", "سنة-شهر-يوم": "Y-M-D", "أمانة الرياض بطاقة": "Riyadh Municipality card", "يوم/شهر/سنة": "D/M/Y", "الشهادة الموحدة بلدي": "Unified certificate (Balady)", "سنة/شهر/يوم": "Y/M/D", "حفظ في السجلات + نقل للأرشيف": "Save to records + move to archive", "الاستخراج يعمل عبر Tesseract.js (يتطلب إنترنت)، والنتيجة قابلة للتعديل قبل الحفظ.": "Extraction uses Tesseract.js (requires internet); results are editable before saving.", "ارفع صورة": "Upload an image", "تعذر تحميل OCR، أدخل البيانات يدوياً": "Could not load OCR, enter data manually", "الاسم والهوية مطلوبان": "Name and ID are required", "مساحة التخزين ممتلئة في النموذج الأولي": "Storage is full in this prototype", "تم الحفظ ونقل الصورة للأرشيف": "Saved and image moved to archive", "إرسال بالبريد": "Send by email", "إرسال واتساب": "Send via WhatsApp", " شهادة. (النسخة الكاملة ترسل ملف PDF مرفقاً)": " certificates. (The full version attaches a PDF file)", "لا توجد شهادات مؤرشفة": "No archived certificates", "شعار المنشأة": "Facility logo", "اسم المنشأة": "Facility name", "حفظ واعتماد": "Save & apply", "تم الحفظ والاعتماد": "Saved and applied", "PDF: تُحوَّل الصفحة الأولى إلى صورة (يتطلب إنترنت).": "PDF: page 1 is converted to an image (requires internet).", "حسابي": "My account", "اسم مستخدم جديد": "New username", "كلمة مرور جديدة": "New password", "المستخدمون والصلاحيات": "Users & permissions", "مدير (تعديل وإضافة وحذف)": "Admin (edit, add, delete)", "محرر (تعديل وإضافة)": "Editor (edit, add)", "عرض فقط": "View only", "للمدير فقط": "Admin only", "بيانات غير صحيحة": "Incorrect credentials", "أكمل البيانات": "Please complete the data", "الاسم مستخدم": "Username already taken", "تم الإنشاء بصلاحية عرض، يرفعها المدير": "Created with view-only access; an admin can upgrade it", "غير مسجل": "Not registered", "نموذج: رمز الاسترداد ": "Prototype: recovery code ", " سيُرسل للواتساب ": " would be sent via WhatsApp ", " سيُرسل للبريد ": " would be sent by email ", "كلمة المرور المؤقتة: ": "Temporary password: ", "التنبيهات": "Alerts", "تنبيه قبل (يوم)": "Alert before (days)", "بريد المسؤول": "Admin email", "واتساب المسؤول": "Admin WhatsApp", "في النسخة الكاملة يُرسل الواتساب تلقائياً عبر WhatsApp Cloud API بقوالب معتمدة وموافقة المستلم، والبريد عبر SMTP، بمهمة مجدولة يومياً. هنا تُفتح الرسائل جاهزة للإرسال.": "In the full version, WhatsApp is sent automatically via WhatsApp Cloud API with approved templates and recipient opt-in, and email via SMTP, using a daily scheduled job. Here the messages open ready to send.", "تقرير الشهادات المنتهية/القريبة:": "Expired/expiring certificates report:", "واتساب أو بريد المستلم": "Recipient WhatsApp or email", "تنبيه: الشهادة الصحية للموظف": "Alert: health certificate of employee", " منتهية بتاريخ": " expired on", " تنتهي بتاريخ": " expires on", "هـ الموافق": "AH, corresponding to", "يرجى التجديد.": "Please renew.", "تنبيه شهادة صحية": "Health certificate alert", "تقرير الشهادات": "Certificates report", "ملف غير صالح": "Invalid file", "تعذر حفظ الشعار، جرّب صورة أصغر": "Could not save the logo, try a smaller image", "جميع الحقوق محفوظة © بشير شراح 2026م": "All rights reserved © Bashir Sharrah 2026", "بدعم من": "Powered by"}).sort((a,b)=>b[0].length-a[0].length);
+function tr(s){if(LANG!='en'||typeof s!='string')return s;const t=s.trim();if(E[t]!==undefined)return s.replace(t,E[t]);for(const[a,e]of P)if(s.includes(a))s=s.split(a).join(e);return s}
+function toggleLang(){localStorage.setItem('lang',LANG=='en'?'ar':'en');location.reload()}
+(function(){const _a=window.alert,_p=window.prompt,_c=window.confirm,_e=window.encodeURIComponent;
+['langL','langH'].forEach(i=>$(i).textContent=LANG=='en'?'العربية':'English');
+if(LANG!='en')return;
+document.documentElement.lang='en';document.documentElement.dir='ltr';
+window.alert=s=>_a(tr(s));window.confirm=s=>_c(tr(s));window.prompt=(s,d)=>_p(tr(s),typeof d=='string'&&DEPTS.includes(d)?tr(d):d);window.encodeURIComponent=s=>_e(tr(String(s)));
+const obs=new MutationObserver(()=>run());
+function run(){obs.disconnect();const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentNode&&/SCRIPT|STYLE/.test(n.parentNode.nodeName))continue;const v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}
+ document.querySelectorAll('option').forEach(o=>{if(!o.hasAttribute('value'))o.setAttribute('value',o.textContent)});
+ document.querySelectorAll('[placeholder]').forEach(e=>{const v=tr(e.getAttribute('placeholder'));e.setAttribute('placeholder',v)});
+ document.title=tr(document.title);obs.observe(document.body,{childList:true,subtree:true})}
+run();})();
+</script></body></html>
